@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050a10">
+<meta name="description" content="LidarCity builds procedural cities from driving logs and simulates LiDAR as traffic moves through them.">
+<title>LidarCity: LiDAR Simulation in a Procedurally Generated World</title>
+<link rel="preload" href="media/type/body.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="mark.svg">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+<symbol id="play" viewBox="0 0 24 24"><path d="M7 4 20 12 7 20Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5V19M16 5V19" stroke-width="3.5"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3V16M7 11 12 16 17 11M4 16V21H20V16"/></symbol>
+<symbol id="south" viewBox="0 0 24 24"><path d="M12 3V21M5 14 12 21 19 14"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5 19 19M5 19 19 5"/></symbol>
+<symbol id="linked" viewBox="0 0 24 24"><path d="M9 15l6-6M7 10l-2 2a5 5 0 1 0 7 7l2-2M10 7l2-2a5 5 0 1 1 7 7l-2 2"/></symbol>
+<symbol id="solo" viewBox="0 0 24 24"><path d="M5 5v2m0 4v8m7-14v8m0 4v2m7-14v4m0 4v6"/><circle cx="5" cy="9" r="2"/><circle cx="12" cy="15" r="2"/><circle cx="19" cy="11" r="2"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+</svg>
+<header id="top">
+<video id="sky" muted playsinline loop preload="auto" poster="media/cover.jpg" src="media/cover.mp4" aria-label="Animated point cloud of a simulated drive in San Francisco"></video>
+<nav class="wide">
+<a class="brand" href="#top"><img src="mark.svg" width="38" height="38" alt="">LidarCity</a>
+<div class="links"><a href="#simulation">Examples</a><a href="#method">Reconstruction</a><a href="#variants">Variations</a><a href="#visibility">Ray hits</a><a href="#waymax">Waymax</a><a href="#citation">BibTeX</a></div>
+<a class="quiet" href="https://arxiv.org/abs/2612.27206" target="_blank" rel="noopener noreferrer">Paper ↗</a>
+</nav>
+<div class="intro wide">
+  <h1>LidarCity: LiDAR Simulation in a Procedurally Generated World</h1>
+  <p class="authors">
+    <span>Anastasiia Lelekova<sup title="Equal contribution">*</sup></span>
+    <span>Alexandra Ovsyannikova<sup title="Equal contribution">*</sup></span>
+    <span>Anastasiia Leskova<sup title="Equal contribution">*</sup></span>
+    <span>Daniil Baryshev<sup title="Equal contribution">*</sup></span>
+    <span>Maksim Petukhov</span>
+    <span>Boris Kovalenko</span>
+    <span>Vlas Zyrianov</span>
+  </p>
+  <button class="round" id="motion" aria-label="Pause header animation"><svg><use href="#pause"/></svg></button>
+</div>
+</header>
+<main>
+<div class="project-links" role="group" aria-label="Project links">
+  <span class="soon">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" stroke="none" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.49-2.7-.94-2.7-.94-.36-.93-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.22.83 1.22.83.71 1.22 1.87.87 2.33.67.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.88.31-1.6.82-2.16-.08-.2-.35-1.02.08-2.13 0 0 .67-.22 2.2.82A7.66 7.66 0 0 1 8 3.85c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.43 1.11.16 1.93.08 2.13.51.56.82 1.28.82 2.16 0 3.08-1.87 3.76-3.65 3.96.29.25.54.73.54 1.48v2.18c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>
+    Code coming soon
+  </span>
+  <a href="https://arxiv.org/abs/2612.27206" target="_blank" rel="noopener noreferrer">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 12h8M8 16h6"/></svg>
+    arXiv
+  </a>
+</div>
+<section class="gallery" id="simulation" aria-labelledby="gallery-title">
+  <h2 id="gallery-title">Scene and LiDAR Comparisons</h2>
+  <p class="guide">Choose a view to compare motion, simulated laser hits and the point cloud at the same instant.</p>
+  <div id="examples" role="group" aria-label="Scene examples">
+    <button data-example="intersection" aria-pressed="true"><img src="media/short-rgb.jpg" alt="">Intersection</button>
+    <button data-example="follow"><img src="media/follow-scan.jpg" alt="">Tracking</button>
+    <button data-example="pedestrian"><img src="media/walker-rgb.jpg" alt="">Pedestrian</button>
+    <button data-example="mission"><img src="media/mission-rgb.jpg" alt="">mission</button>
+    <button data-example="original"><img src="media/original-scan.jpg" alt="">Full drive</button>
+  </div>
+  <div class="modes" id="modes" role="group" aria-label="Playback mode">
+    <button data-mode="sync" aria-pressed="true"><svg><use href="#linked"/></svg>Sync playback</button>
+    <button data-mode="solo"><svg><use href="#solo"/></svg>Play separately</button>
+  </div>
+  <div id="panels">
+    <figure>
+      <figcaption>Animated scene</figcaption>
+      <video muted loop playsinline preload="metadata" aria-label="Animated scene" src="media/short-rgb.mp4" poster="media/short-rgb.jpg"></video>
+    </figure>
+    <figure>
+      <figcaption>LiDAR overlay</figcaption>
+      <video muted loop playsinline preload="metadata" aria-label="LiDAR overlay" src="media/short-scan.mp4" poster="media/short-scan.jpg"></video>
+    </figure>
+    <figure>
+      <figcaption>Point cloud</figcaption>
+      <video muted loop playsinline preload="metadata" aria-label="Point cloud" src="media/short-cloud.mp4" poster="media/short-cloud.jpg"></video>
+    </figure>
+  </div>
+  <div class="transport">
+    <button id="driveplay" class="round" aria-label="Play all videos"><svg><use href="#play"/></svg></button>
+    <input id="time" type="range" min="0" max="99" value="0" aria-label="Frame in selected clip" step="1">
+    <output id="frame" for="time">000 / 099</output>
+  </div>
+  <div class="note"><p id="caption" aria-live="polite"></p><button id="empty">View static mesh <svg><use href="#expand"/></svg></button></div>
+  <p class="caption">San Francisco · Waymo TOP · 10 Hz. The three generated layouts share one route. Pedestrian and Full drive show a second route at Fisherman’s Wharf. Preview of the two reconstructed views before the Waymo ego mask is applied.</p>
+</section>
+<section class="block tint" id="method">
+ <div class="gallery">
+  <h2>Ground truth and reconstruction</h2>
+  <p class="guide">Drag the slider to compare the Waymo camera image with the reconstructed static scene from the same viewpoint.</p>
+  <div class="modes" id="views" role="group" aria-label="Reconstructed camera view">
+   <button data-view="11113" data-x="0" aria-pressed="true">Intersection</button>
+   <button data-view="10094" data-x="808">Houses</button>
+   <button data-view="11318" data-x="0">Underpass</button>
+  </div>
+  <div class="rebuild">
+   <div class="wipe">
+    <div id="after" class="pair"><img src="media/sf-11113-comparisons.jpg" alt="Reconstruction · Intersection"></div>
+    <div id="before" class="pair"><img src="media/sf-11113-comparisons.jpg" alt="Waymo · Intersection"></div>
+    <span class="flag">GT · Waymo</span><span class="flag end">Reconstruction</span>
+    <div class="seam" aria-hidden="true"><span>↔</span></div>
+    <input id="divider" aria-label="Reveal ground truth" type="range" min="0" max="100" value="50">
+   </div>
+   <div class="column">
+    <button class="zoom"><img loading="lazy" src="media/sf-11113-chase.jpg" data-angle-name="chase" alt="Street view · Intersection"></button>
+    <button class="zoom"><img loading="lazy" src="media/sf-11113-aerial_0.jpg" data-angle-name="aerial_0" alt="Aerial view · Intersection"></button>
+   </div>
+  </div>
+  <div class="row2">
+    <button class="zoom"><img loading="lazy" src="media/sf-11113-plan.jpg" data-angle-name="plan" alt="Top view · Intersection"></button>
+    <button class="zoom"><img loading="lazy" src="media/sf-11113-aerial_2.jpg" data-angle-name="aerial_2" alt="Reverse angle · Intersection"></button>
+  </div>
+  <p class="caption">San Francisco · Waymo Open Dataset. Vehicles and pedestrians are added at simulation time.</p>
+ </div>
+</section>
+<section class="block" id="objects">
+ <div class="gallery">
+  <h2>160 models across three San Francisco scenes</h2>
+  <div class="modes" id="assets" role="group" aria-label="Asset library">
+    <button data-object="overview" aria-pressed="true">All objects (160)</button>
+    <button data-object="buildings">Buildings (78)</button>
+    <button data-object="vegetation">Plants (52)</button>
+    <button data-object="lighting_signals">Lights (5)</button>
+    <button data-object="signs">Signs (13)</button>
+    <button data-object="walls">Walls (5)</button>
+    <button data-object="street_furniture">Street furniture (7)</button>
+  </div>
+  <button class="zoom shelf"><img id="asset" src="media/assets-overview.jpg" loading="lazy" alt="All 160 models used in the three San Francisco scenes, shown at different scales"></button>
+ </div>
+</section>
+<section class="block tint" id="variants">
+ <div class="gallery">
+  <h2>One map, three generated scenes</h2>
+  <p class="guide">The road map stays fixed. Each sample uses a different style and random seed. Compare the buildings, lots and trees from the same viewpoint.</p>
+  <div class="modes" id="angles" role="group" aria-label="Viewing angle">
+    <button data-angle="aerial_0" aria-pressed="true">Aerial</button><button data-angle="aerial_2">Reverse angle</button>
+    <button data-angle="chase">Street level</button><button data-angle="plan_drive">Top down</button>
+  </div>
+  <div class="triptych" id="styles">
+   <figure><figcaption>sunny · Seed 0</figcaption><button class="zoom"><img loading="lazy" alt="sunny, aerial" src="media/garage_row_midday-aerial_0.jpg"></button></figure>
+   <figure><figcaption>foggy · Seed 1</figcaption><button class="zoom"><img loading="lazy" alt="foggy, aerial" src="media/hill_haze-aerial_0.jpg"></button></figure>
+   <figure><figcaption>mission · Seed 2</figcaption><button class="zoom"><img loading="lazy" alt="mission, aerial" src="media/mission_overcast-aerial_0.jpg"></button></figure>
+  </div>
+  <p class="caption">San Francisco · Three layouts generated from the same Waymo road map.</p>
+ </div>
+</section>
+<section class="block" id="visibility">
+ <div class="gallery">
+  <h2>LiDAR ray hits</h2>
+  <div id="instants" class="modes" role="group" aria-label="Frame of the simulated drive">
+   <button data-frame="0" aria-pressed="true">Frame 0</button><button data-frame="45">Frame 45</button><button data-frame="95">Frame 95</button><button data-frame="160">Frame 160</button>
+  </div>
+  <div id="returns" class="triptych">
+    <figure><figcaption>Static ray hits</figcaption><button class="zoom"><img src="media/static-0.png" alt="Static ray hits" loading="lazy"></button></figure>
+    <figure><figcaption>Dynamic ray hits</figcaption><button class="zoom"><img src="media/dynamic-0.png" alt="Dynamic ray hits" loading="lazy"></button></figure>
+    <figure><figcaption>Static + dynamic ray hits</figcaption><button class="zoom"><img src="media/combined-0.png" alt="Static + dynamic ray hits" loading="lazy"></button></figure>
+  </div>
+ </div>
+</section>
+<section class="block" id="waymax">
+ <div class="gallery">
+  <h2>Waymax · Constant speed</h2>
+  <video id="rollout" muted loop playsinline controls preload="none" width="960" height="1080" poster="media/constant.jpg" src="media/constant.mp4" aria-label="Waymax · Constant speed"></video>
+ </div>
+</section>
+</main>
+<footer><div class="wrap">
+<section id="citation" aria-labelledby="cite-title">
+  <div class="cite-bar">
+    <h2 id="cite-title">BibTeX</h2>
+    <button id="copy-cite" type="button" aria-label="Copy BibTeX"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 5V3H4V16H5"/></svg><span role="status">Copy BibTeX</span></button>
+  </div>
+  <pre tabindex="0"><code id="citation-text">@misc{lelekova2026lidarcity,
+      title={LidarCity: LiDAR Simulation in a Procedurally Generated World}, 
+      author={Anastasiia Lelekova and Alexandra Ovsyannikova and Anastasiia Leskova and Daniil Baryshev and Maksim Petukhov and Boris Kovalenko and Vlas Zyrianov},
+      year={2026},
+      eprint={2612.27206},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2612.27206}, 
+}</code></pre>
+  <a class="paper-id" href="https://arxiv.org/abs/2612.27206" target="_blank" rel="noopener noreferrer">arXiv:2612.27206 ↗</a>
+</section>
+<div class="bottom"><a class="brand" href="#top"><img src="mark.svg" width="34" height="34" alt="">LidarCity</a><a href="#top">Back to top ↑</a></div>
+</div></footer>
+<template id="panelTools">
+  <div class="tools">
+    <button class="enlarge"><svg><use href="#expand"/></svg></button>
+    <a download><svg><use href="#download"/></svg></a>
+  </div>
+</template>
+<dialog id="detail" aria-labelledby="detail-title">
+  <div><strong id="detail-title"></strong><a download><svg><use href="#download"/></svg> Download</a><button type="button" aria-label="Close preview"><svg><use href="#close"/></svg></button></div>
+  <video controls loop muted playsinline preload="none"></video>
+  <img hidden alt="Static mesh before traffic was added">
+</dialog>
+<script src="main.js"></script>
+</body></html>
