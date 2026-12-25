@@ -6,7 +6,6 @@
 <meta name="theme-color" content="#050a10">
 <meta name="description" content="LidarCity builds procedural cities from driving logs and simulates LiDAR as traffic moves through them.">
 <title>LidarCity: LiDAR Simulation in a Procedurally Generated World</title>
-<link rel="preload" href="media/type/body.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="mark.svg">
 </head>
@@ -25,7 +24,7 @@
 <video id="sky" muted playsinline loop preload="auto" poster="media/cover.jpg" src="media/cover.mp4" aria-label="Animated point cloud of a simulated drive in San Francisco"></video>
 <nav class="wide">
 <a class="brand" href="#top"><img src="mark.svg" width="38" height="38" alt="">LidarCity</a>
-<div class="links"><a href="#simulation">Examples</a><a href="#method">Reconstruction</a><a href="#variants">Variations</a><a href="#visibility">Ray hits</a><a href="#waymax">Waymax</a><a href="#citation">BibTeX</a></div>
+<div class="links"><a href="#simulation">Examples</a><a href="#method">Reconstruction</a><a href="#variants">Variations</a><a href="#visibility">Ray hits</a><a href="#waymax">Waymax</a><a href="#karlsruhe">Drive</a><a href="#citation">BibTeX</a></div>
 <a class="quiet" href="https://arxiv.org/abs/2612.27206" target="_blank" rel="noopener noreferrer">Paper ↗</a>
 </nav>
 <div class="intro wide">
@@ -44,10 +43,10 @@
 </header>
 <main>
 <div class="project-links" role="group" aria-label="Project links">
-  <span class="soon">
+  <a href="https://github.com/vzyrianov/citygen" target="_blank" rel="noopener noreferrer">
     <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" stroke="none" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.49-2.7-.94-2.7-.94-.36-.93-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.22.83 1.22.83.71 1.22 1.87.87 2.33.67.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.88.31-1.6.82-2.16-.08-.2-.35-1.02.08-2.13 0 0 .67-.22 2.2.82A7.66 7.66 0 0 1 8 3.85c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.43 1.11.16 1.93.08 2.13.51.56.82 1.28.82 2.16 0 3.08-1.87 3.76-3.65 3.96.29.25.54.73.54 1.48v2.18c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>
-    Code coming soon
-  </span>
+    GitHub
+  </a>
   <a href="https://arxiv.org/abs/2612.27206" target="_blank" rel="noopener noreferrer">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 12h8M8 16h6"/></svg>
     arXiv
@@ -162,10 +161,46 @@
   </div>
  </div>
 </section>
-<section class="block" id="waymax">
+<section class="block tint" id="waymax" aria-labelledby="waymax-title">
  <div class="gallery">
-  <h2>Waymax · Constant speed</h2>
-  <video id="rollout" muted loop playsinline controls preload="none" width="960" height="1080" poster="media/constant.jpg" src="media/constant.mp4" aria-label="Waymax · Constant speed"></video>
+  <h2 id="waymax-title">Driving in Waymax</h2>
+  <div id="waymax-player">
+   <div id="waymax-panels">
+    <figure>
+     <figcaption>Curved road</figcaption>
+     <video muted loop playsinline preload="none" poster="media/sbend.jpg" src="media/sbend.mp4" aria-label="Curved road"></video>
+    </figure>
+    <figure>
+     <figcaption>One scene – multiple scenarios</figcaption>
+     <video muted loop playsinline preload="none" poster="media/turns.jpg" src="media/turns.mp4" aria-label="One scene – multiple scenarios"></video>
+    </figure>
+   </div>
+   <div class="transport">
+    <button id="waymax-play" class="round" aria-label="Play both Waymax videos"><svg><use href="#play"/></svg></button>
+    <input id="waymax-time" type="range" min="0" max="599" value="0" step="1" aria-label="Frame in both Waymax videos">
+    <output id="waymax-frame" for="waymax-time">000 / 599</output>
+   </div>
+  </div>
+ </div>
+</section>
+<section class="block" id="karlsruhe" aria-labelledby="city-title">
+ <div class="gallery">
+  <h2 id="city-title">Drive through Karlsruhe</h2>
+  <p class="guide">Explore a city generated from a KITTI-360 map. Use WASD to drive, drag to look around and press C to change the view.</p>
+  <div id="game-stage">
+   <img src="media/karlsruhe.jpg" loading="lazy" decoding="async" width="960" height="540" alt="A street in Karlsruhe seen from behind the yellow player car">
+   <div id="city-loading" hidden>
+    <div><strong>Karlsruhe</strong><span id="city-percent">0%</span></div>
+    <progress id="city-progress" value="0" max="100" aria-label="Game loading"></progress>
+    <span id="city-phase" role="status">Starting WebGL</span>
+   </div>
+   <button id="start-game" disabled><svg><use href="#play"/></svg> Start driving</button>
+  </div>
+  <div class="game-bar">
+   <span id="game-status" role="status"></span>
+   <button id="full-game" hidden><svg><use href="#expand"/></svg> Fullscreen</button>
+   <button id="close-game" hidden><svg><use href="#close"/></svg> Close game</button>
+  </div>
  </div>
 </section>
 </main>

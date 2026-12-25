@@ -33,16 +33,68 @@ function seekAll(n){
   for(const v of videos) v.currentTime=t;
   displayFrame(n);
 }
-const rollout=$('#rollout');
-let rolloutPaused=reduced;
-const rolloutActive=()=>visible.has(rollout)&&!detail.open&&!document.hidden;
-rollout.addEventListener('pause',()=>{
-  if(rolloutActive()&&!rollout.seeking)rolloutPaused=true;
-});
-rollout.addEventListener('play',()=>{rolloutPaused=false;});
+const waymax=$('#waymax-player'), rollouts=[...waymax.querySelectorAll('video')];
+const wayPlay=$('#waymax-play'), wayTime=$('#waymax-time'), wayFrame=$('#waymax-frame');
+const wayFPS=30; // Both clips contain 600 frames at 30 Hz.
+let wayPaused=reduced;
+function showWayFrame(n){
+  wayTime.value=n;
+  wayFrame.value=String(wayTime.value).padStart(3,'0')+' / '+wayTime.max;
+}
+function updateWaymax(){
+  const active=(visible.has(waymax)||document.fullscreenElement===waymax)&&!detail.open&&!document.hidden;
+  for(const v of rollouts){
+    if(!active||wayPaused)v.pause();
+    else if(v.paused)playVideo(v);
+  }
+  icon(wayPlay,!wayPaused,'both Waymax videos');
+}
+wayPlay.onclick=()=>{wayPaused=!wayPaused;updateWaymax();};
+wayTime.oninput=()=>{
+  wayPaused=true;
+  updateWaymax();
+  showWayFrame(wayTime.value);
+  for(const v of rollouts){
+    if(v.readyState===0&&v.networkState===0)v.load();
+    v.currentTime=(Number(wayTime.value)+.1)/wayFPS;
+  }
+};
+function syncWaymax(){
+  const [lead,other]=rollouts;
+  if(wayPaused||lead.paused||lead.readyState<2)return;
+  showWayFrame(Math.floor(lead.currentTime*wayFPS));
+  if(!other.seeking&&other.readyState>=2&&Math.abs(other.currentTime-lead.currentTime)>.065)
+    other.currentTime=lead.currentTime;
+}
+for(const v of rollouts){
+  const tools=$('#panelTools').content.firstElementChild.cloneNode(true);
+  const expand=tools.querySelector('button'),download=tools.querySelector('a');
+  const label=v.getAttribute('aria-label');
+  download.href=v.getAttribute('src');
+  download.title='Download '+label;
+  download.setAttribute('aria-label',download.title);
+  v.parentElement.querySelector('figcaption').append(tools);
+  v.onclick=()=>wayPlay.click();
+  expand.onclick=async()=>{
+    if(document.fullscreenElement===waymax)return document.exitFullscreen();
+    if(!waymax.requestFullscreen)return preview(v);
+    v.parentElement.classList.add('selected');
+    try{await waymax.requestFullscreen();}
+    catch{v.parentElement.classList.remove('selected');preview(v);}
+  };
+  function updateExpand(){
+    const full=document.fullscreenElement===waymax;
+    if(!full)v.parentElement.classList.remove('selected');
+    expand.title=full?'Exit fullscreen':'Fullscreen · '+label;
+    expand.setAttribute('aria-label',expand.title);
+    expand.querySelector('use').setAttribute('href',full?'#close':'#expand');
+  }
+  document.addEventListener('fullscreenchange',updateExpand);
+  updateExpand();
+}
+document.addEventListener('fullscreenchange',updateWaymax);
 function updatePlayers(){
-  if(!rolloutActive())rollout.pause();
-  else if(!rolloutPaused)playVideo(rollout);
+  updateWaymax();
   const pageActive=!detail.open&&!document.hidden;
   const headerActive=pageActive&&visible.has(hero)&&!headerPaused;
   if(headerActive)playVideo(hero);else hero.pause();
@@ -57,7 +109,15 @@ const visibility=new IntersectionObserver(entries=>{
   }
   updatePlayers();
 });
-[hero,panels,rollout].forEach(el=>visibility.observe(el));
+[hero,panels].forEach(el=>visibility.observe(el));
+const waymaxVisibility=new IntersectionObserver(entries=>{
+  for(const e of entries){
+    if(e.intersectionRatio>=.4)visible.add(e.target);
+    else visible.delete(e.target);
+  }
+  updatePlayers();
+},{threshold:.4});
+waymaxVisibility.observe(waymax);
 document.addEventListener('visibilitychange',updatePlayers);
 $('#motion').onclick=()=>{headerPaused=!headerPaused;updatePlayers();};
 for(const ev of ['play','pause'])hero.addEventListener(ev,()=>icon($('#motion'),!hero.paused,'header animation'));
@@ -73,6 +133,7 @@ timeline.oninput=()=>{
   seekAll(Number(timeline.value));
 };
 function tick(){
+  syncWaymax();
   const leader=videos[0];
   if(sync&&!leader.paused&&leader.readyState>=2){
     const t=leader.currentTime, n=Math.floor(t*10);
@@ -228,4 +289,96 @@ copyButton.onclick=async()=>{
   label.textContent=copied?'Copied!':'Text selected';
   clearTimeout(resetCopy);
   resetCopy=setTimeout(()=>{label.textContent='Copy BibTeX';},2000);
+};
+
+// No iframe or game request until both page load and an explicit launch.
+const stage=$('#game-stage'),startGame=$('#start-game'),closeGame=$('#close-game');
+const fullGame=$('#full-game'),gameStatus=$('#game-status'),idleStatus=gameStatus.textContent;
+const loading=$('#city-loading');
+function loadStage(label,percent){
+  $('#city-phase').textContent=label;
+  $('#city-percent').textContent=percent+'%';
+  $('#city-progress').value=percent;
+}
+let game,gameReady=false;
+const drivingKeys=new Set(['KeyW','KeyA','KeyS','KeyD','Space']);
+const held=new Set();
+function gameInView(){
+  const rect=stage.getBoundingClientRect();
+  return rect.bottom>0&&rect.top<innerHeight&&!document.hidden&&!detail.open;
+}
+function focusDrive(){
+  if(!gameReady||!game||!gameInView())return;
+  const message={type:'karlsruhe:focus',held:[...held]};
+  game.focus({preventScroll:true});
+  game.contentWindow.postMessage(message,'*');
+  held.clear();
+}
+// Preserve only keys still held at handoff. No replay of taps during loading.
+window.addEventListener('keydown',e=>{
+  if(!game||!drivingKeys.has(e.code)||e.ctrlKey||e.altKey||e.metaKey||!gameInView())return;
+  if(e.target!==document.body&&!stage.contains(e.target))return;
+  e.preventDefault();
+  held.add(e.code);
+  focusDrive();
+});
+window.addEventListener('keyup',e=>held.delete(e.code));
+window.addEventListener('blur',()=>held.clear());
+document.addEventListener('visibilitychange',()=>held.clear());
+window.addEventListener('message',e=>{
+  if(!game||e.source!==game.contentWindow)return;
+  if(e.data?.type==='karlsruhe:progress'){
+    loadStage(e.data.label,e.data.percent);
+    return;
+  }
+  if(e.data?.type==='karlsruhe:error'){
+    loading.hidden=true;
+    gameStatus.textContent='Could not load Karlsruhe. Check WebGL 2 support and try again.';
+    return;
+  }
+  if(e.data?.type!=='karlsruhe:ready'||gameReady)return;
+  loading.hidden=true;
+  gameReady=true;
+  game.style.opacity='1';
+  game.style.pointerEvents='auto';
+  fullGame.hidden=!stage.requestFullscreen;
+  gameStatus.textContent='Space to brake · R to reset · H to hide controls';
+  if(document.activeElement===document.body||stage.contains(document.activeElement))focusDrive();
+  held.clear();
+});
+document.addEventListener('fullscreenchange',()=>{
+  if(gameReady&&(document.fullscreenElement===stage||document.activeElement===game))focusDrive();
+});
+if(document.readyState==='complete')startGame.disabled=false;
+else window.addEventListener('load',()=>{startGame.disabled=false;},{once:true});
+startGame.onclick=()=>{
+  if(game)return;
+  const frame=document.createElement('iframe');
+  game=frame;
+  frame.title='Karlsruhe driving simulator';
+  frame.allowFullscreen=true;
+  gameStatus.textContent='';
+  loading.hidden=false;
+  loadStage('Starting WebGL',0);
+  startGame.hidden=true;
+  closeGame.hidden=false;
+  // Keep the viewport laid out while the renderer prepares the first frame.
+  frame.tabIndex=-1;
+  frame.style.opacity='0';
+  frame.style.pointerEvents='none';
+  frame.src='game/Karlsruhe.html';
+  stage.append(frame);
+};
+fullGame.onclick=async()=>{
+  try{await stage.requestFullscreen();focusDrive();}
+  catch{gameStatus.textContent='Fullscreen is unavailable in this browser.';}
+};
+closeGame.onclick=()=>{
+  loading.hidden=true;
+  game?.remove();
+  game=null;gameReady=false;held.clear();
+  closeGame.hidden=fullGame.hidden=true;
+  gameStatus.textContent=idleStatus;
+  startGame.hidden=false;
+  startGame.focus();
 };
