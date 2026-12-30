@@ -93,6 +93,17 @@ for(const v of rollouts){
   updateExpand();
 }
 document.addEventListener('fullscreenchange',updateWaymax);
+// Play while on screen, and leave the video paused if the viewer paused it.
+const oodVideo=$('#ood-video');
+let oodResume=!reduced;
+new IntersectionObserver(([entry])=>{
+  if(entry.isIntersecting){
+    if(oodResume)playVideo(oodVideo);
+  }else if(oodVideo.readyState){
+    oodResume=!oodVideo.paused;
+    oodVideo.pause();
+  }
+},{threshold:.4}).observe(oodVideo);
 function updatePlayers(){
   updateWaymax();
   const pageActive=!detail.open&&!document.hidden;

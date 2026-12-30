@@ -7,6 +7,7 @@
 <meta name="description" content="LidarCity builds procedural cities from driving logs and simulates LiDAR as traffic moves through them.">
 <title>LidarCity: LiDAR Simulation in a Procedurally Generated World</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="hd/drives.css">
 <link rel="icon" href="mark.svg">
 </head>
 <body>
@@ -24,7 +25,7 @@
 <video id="sky" muted playsinline loop preload="auto" poster="media/cover.jpg" src="media/cover.mp4" aria-label="Animated point cloud of a simulated drive in San Francisco"></video>
 <nav class="wide">
 <a class="brand" href="#top"><img src="mark.svg" width="38" height="38" alt="">LidarCity</a>
-<div class="links"><a href="#simulation">Examples</a><a href="#method">Reconstruction</a><a href="#variants">Variations</a><a href="#visibility">Ray hits</a><a href="#waymax">Waymax</a><a href="#karlsruhe">Drive</a><a href="#citation">BibTeX</a></div>
+<div class="links"><a href="#simulation">Examples</a><a href="#hd-drives">HD videos</a><a href="#method">Reconstruction</a><a href="#variants">Variations</a><a href="#visibility">Ray hits</a><a href="#waymax">Waymax</a><a href="#karlsruhe">Drive</a><a href="#citation">BibTeX</a></div>
 <a class="quiet" href="https://arxiv.org/abs/2612.27206" target="_blank" rel="noopener noreferrer">Paper ↗</a>
 </nav>
 <div class="intro wide">
@@ -87,6 +88,31 @@
   </div>
   <div class="note"><p id="caption" aria-live="polite"></p><button id="empty">View static mesh <svg><use href="#expand"/></svg></button></div>
   <p class="caption">San Francisco · Waymo TOP · 10 Hz. The three generated layouts share one route. Pedestrian and Full drive show a second route at Fisherman’s Wharf. Preview of the two reconstructed views before the Waymo ego mask is applied.</p>
+</section>
+<section class="gallery" id="hd-drives" aria-labelledby="drives-title">
+  <h2 id="drives-title">HD driving sequence</h2>
+  <div class="hd-layout">
+    <figure>
+      <figcaption class="hd-caption">
+        <span aria-live="polite"><strong id="hd-title">Map to LiDAR</strong><span id="hd-dataset">KITTI-360</span></span>
+        <a id="hd-download" href="hd/Karlsruhe-Turn/00_Map-to-LiDAR.mp4" download><svg aria-hidden="true"><use href="#download"/></svg>Download MP4</a>
+      </figcaption>
+      <div id="hd-stage">
+        <div class="hd-screen">
+          <video id="hd-player" muted playsinline loop preload="none" width="1280" height="720"
+            src="hd/Karlsruhe-Turn/00_Map-to-LiDAR.mp4" poster="hd/cover.jpg" aria-label="Karlsruhe · Map to LiDAR"></video>
+          <button type="button" id="hd-start" aria-label="Play Map to LiDAR"><svg aria-hidden="true"><use href="#play"/></svg></button>
+        </div>
+        <div class="transport">
+          <button type="button" id="hd-play" class="round" aria-label="Play video"><svg aria-hidden="true"><use href="#play"/></svg></button>
+          <input type="range" id="hd-time" min="0" max="12.5" step="0.01" value="0" aria-label="Position in driving sequence">
+          <output id="hd-clock" for="hd-time" aria-live="off">0:00 / 0:12</output>
+          <button type="button" id="hd-expand" aria-label="Fullscreen" title="Fullscreen"><svg aria-hidden="true"><use href="#expand"/></svg></button>
+        </div>
+      </div>
+    </figure>
+    <div id="hd-views" role="group" aria-label="Video views"></div>
+  </div>
 </section>
 <section class="block tint" id="method">
  <div class="gallery">
@@ -183,10 +209,20 @@
   </div>
  </div>
 </section>
-<section class="block" id="karlsruhe" aria-labelledby="city-title">
+<section class="block" id="ood" aria-labelledby="ood-title">
+ <div class="gallery">
+  <h2 id="ood-title">Out-of-distribution scenario composition</h2>
+  <p class="guide">Out of distribution scenarios can be easily created through prompting, such as this bison scene.</p>
+  <figure>
+   <figcaption><span>Animated scene</span><span>Simulated LiDAR</span></figcaption>
+   <video id="ood-video" muted loop playsinline controls preload="none" width="2560" height="720" poster="media/lidar_bison_side_by_side.jpg" src="media/lidar_bison_side_by_side.mp4" aria-label="Bison on the road, animated scene beside simulated LiDAR"></video>
+  </figure>
+ </div>
+</section>
+<section class="block tint" id="karlsruhe" aria-labelledby="city-title">
  <div class="gallery">
   <h2 id="city-title">Drive through Karlsruhe</h2>
-  <p class="guide">Explore a city generated from a KITTI-360 map. Use WASD to drive, drag to look around and press C to change the view.</p>
+  <p class="guide">Explore a city generated from a KITTI-360 map. Use WASD to drive and drag to look around, or hold the right mouse button for free look. Scroll to zoom. Press L to toggle LiDAR and C to change the view.</p>
   <div id="game-stage">
    <img src="media/karlsruhe.jpg" loading="lazy" decoding="async" width="960" height="540" alt="A street in Karlsruhe seen from behind the yellow player car">
    <div id="city-loading" hidden>
@@ -235,4 +271,5 @@
   <img hidden alt="Static mesh before traffic was added">
 </dialog>
 <script src="main.js"></script>
+<script src="hd/drives.js"></script>
 </body></html>
